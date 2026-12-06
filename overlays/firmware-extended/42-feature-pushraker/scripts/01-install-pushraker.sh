@@ -16,8 +16,8 @@ set -eo pipefail
 # doesn't have yet at this step.
 # The sha256 is PyPI's for the wheel: pip refuses any other file.
 # TEST BUILD: an unpublished wheel from the branch, in ../wheel (not PyPI)
-PUSHRAKER_WHEEL=pushraker-0.4.2+test1-py3-none-any.whl
-PUSHRAKER_SHA256=9cccd67e2e236bcfdb3f40a3068f98d12f86c965e88cc5174206baa9b923f89e
+PUSHRAKER_WHEEL=pushraker-0.4.2+test2-py3-none-any.whl
+PUSHRAKER_SHA256=6d95d5e0c8a4ced0adb2f4459b8660082c22d3362c96b9908246f4effcbc58bd
 
 echo ">> Installing pushraker $PUSHRAKER_WHEEL (test wheel) via pip3"
 cp "$(dirname "${BASH_SOURCE[0]}")/../wheel/$PUSHRAKER_WHEEL" "$ROOTFS_DIR/tmp/$PUSHRAKER_WHEEL"

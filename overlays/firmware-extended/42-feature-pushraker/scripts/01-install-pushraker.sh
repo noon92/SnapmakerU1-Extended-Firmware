@@ -15,11 +15,14 @@ set -eo pipefail
 # pip pulls in its dependencies (Apprise, requests, Pillow) that the image
 # doesn't have yet at this step.
 # The sha256 is PyPI's for the wheel: pip refuses any other file.
-PUSHRAKER_VERSION=0.4.3
-PUSHRAKER_SHA256=65de27b5682171bcc53f03281e4d3f56720685ca13b44af6ca216ae225432340
+# TEST BUILD: an unpublished wheel from the branch, in ../wheel (not PyPI)
+PUSHRAKER_WHEEL=pushraker-0.4.3+test2-py3-none-any.whl
+PUSHRAKER_SHA256=f42a6137ac890e1ce6f7963a6a8a981ae60c8e34778dd152eb749fd197603c8e
 
-echo ">> Installing pushraker $PUSHRAKER_VERSION via pip3"
-cache_pip.sh "$ROOTFS_DIR" "pushraker==$PUSHRAKER_VERSION" --hash=sha256:$PUSHRAKER_SHA256
+echo ">> Installing pushraker $PUSHRAKER_WHEEL (test wheel) via pip3"
+cp "$(dirname "${BASH_SOURCE[0]}")/../wheel/$PUSHRAKER_WHEEL" "$ROOTFS_DIR/tmp/$PUSHRAKER_WHEEL"
+cache_pip.sh "$ROOTFS_DIR" "pushraker @ file:///tmp/$PUSHRAKER_WHEEL" --hash=sha256:$PUSHRAKER_SHA256
+rm -f "$ROOTFS_DIR/tmp/$PUSHRAKER_WHEEL"
 
 # The Klipper macros and the settings page come from the package: link them
 # where the extended config and nginx expect them. find_spec locates the

@@ -15,11 +15,23 @@ set -eo pipefail
 # pip pulls in its dependencies (Apprise, requests, Pillow) that the image
 # doesn't have yet at this step.
 # The sha256 is PyPI's for the wheel: pip refuses any other file.
-PUSHRAKER_VERSION=0.4.3
-PUSHRAKER_SHA256=65de27b5682171bcc53f03281e4d3f56720685ca13b44af6ca216ae225432340
+# TEST BUILD: an unpublished wheel from pushraker's architecture branch,
+# in ../wheel (not PyPI)
+PUSHRAKER_WHEEL=pushraker-0.4.4.1+arch1-py3-none-any.whl
+PUSHRAKER_SHA256=50357b2812efba6c78c05d0aa38e112404f853416f81c6eac5950cef932e6604
 
-echo ">> Installing pushraker $PUSHRAKER_VERSION via pip3"
-cache_pip.sh "$ROOTFS_DIR" "pushraker==$PUSHRAKER_VERSION" --hash=sha256:$PUSHRAKER_SHA256
+echo ">> Installing pushraker $PUSHRAKER_WHEEL (test wheel) via pip3"
+cp "$(dirname "${BASH_SOURCE[0]}")/../wheel/$PUSHRAKER_WHEEL" "$ROOTFS_DIR/tmp/$PUSHRAKER_WHEEL"
+cache_pip.sh "$ROOTFS_DIR" "pushraker @ file:///tmp/$PUSHRAKER_WHEEL" --hash=sha256:$PUSHRAKER_SHA256
+rm -f "$ROOTFS_DIR/tmp/$PUSHRAKER_WHEEL"
+
+# The U1's harness ships with the image (no download needed, works with no
+# network): checked against the package's checksums as it's installed
+cp -r "$(dirname "${BASH_SOURCE[0]}")/../harness/snapmaker_u1" "$ROOTFS_DIR/tmp/pushraker-u1-harness"
+chroot_firmware.sh "$ROOTFS_DIR" python3 -m pushraker extensions install snapmaker_u1 \
+  --from /tmp/pushraker-u1-harness --install-dir /usr/local/share/pushraker/extensions
+rm -rf "$ROOTFS_DIR/tmp/pushraker-u1-harness"
+test -e "$ROOTFS_DIR/usr/local/share/pushraker/extensions/snapmaker_u1/__init__.py"
 
 # The Klipper macros and the settings page come from the package: link them
 # where the extended config and nginx expect them. find_spec locates the

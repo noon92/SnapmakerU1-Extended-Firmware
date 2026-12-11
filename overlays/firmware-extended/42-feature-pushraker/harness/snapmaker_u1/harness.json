@@ -1,0 +1,7 @@
+{
+  "id": "snapmaker_u1",
+  "name": "Snapmaker U1",
+  "description": "The Snapmaker U1 with the extended firmware: its toolhead map and refills, touchscreen calibrations, coded faults, power-loss recovery and chamber wait.",
+  "match": {"objects_any": ["print_task_config"]},
+  "events": ["snapmaker:exception_notification"]
+}
